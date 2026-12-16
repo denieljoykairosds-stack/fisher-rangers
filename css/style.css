@@ -1,0 +1,77 @@
+/* FISHER RANGERS - main styles
+   Mobile-first: these rules are for phones.
+   The @media part at the bottom adjusts bigger screens. */
+
+/* Project colors, in one place so they are easy to change */
+:root {
+  --deep: #06466b;      /* dark ocean blue */
+  --ocean: #0a6ea3;     /* ocean blue */
+  --green: #17803f;     /* green */
+  --mint: #e6f5ec;      /* very light green */
+  --ink: #12303f;       /* text color */
+  --white: #ffffff;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--white);
+}
+
+h1, h2, h3 { line-height: 1.15; text-wrap: balance; }
+h2 { font-size: 1.6rem; color: var(--deep); margin: 0 0 1.25rem; }
+
+/* Keeps content centered with space on the sides */
+.wrap { width: 100%; max-width: 1000px; margin: 0 auto; padding: 0 1.25rem; }
+.section { padding-top: 2.5rem; padding-bottom: 3rem; }
+
+/* Top bar */
+.topbar { background: var(--deep); padding: 0.75rem 1.25rem; }
+.brand {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  color: var(--white); text-decoration: none; font-weight: 700;
+}
+a:focus-visible { outline: 3px solid #8fe0ae; outline-offset: 4px; }
+
+/* Hero */
+.hero { background: linear-gradient(var(--deep), var(--ocean)); color: var(--white); padding-top: 2.5rem; }
+.hero h1 { font-size: clamp(2.4rem, 10vw, 4.5rem); font-weight: 800; margin: 0 0 1rem; letter-spacing: -0.02em; }
+.lead { font-size: 1.2rem; max-width: 34ch; margin: 0 0 1.5rem; }
+.status {
+  display: inline-block; margin: 0 0 2rem; padding: 0.7rem 1rem;
+  background: var(--green); border-radius: 8px; font-weight: 600;
+}
+.wave { display: block; width: 100%; height: 60px; fill: var(--white); }
+
+/* Numbered steps */
+.steps { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; gap: 1.75rem; }
+.steps li { counter-increment: step; position: relative; padding-left: 3.5rem; }
+.steps li::before {
+  content: counter(step);
+  position: absolute; left: 0; top: 0;
+  width: 2.5rem; height: 2.5rem; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--green); color: var(--white); font-weight: 700;
+}
+.steps h3 { margin: 0 0 0.35rem; padding-top: 0.5rem; font-size: 1.2rem; }
+.steps p { margin: 0; }
+
+/* Privacy */
+.privacy { background: var(--mint); padding: 2.5rem 0; }
+.privacy h2 { margin-bottom: 0.5rem; }
+.privacy p { margin: 0; max-width: 55ch; }
+
+.footer { padding-top: 1.5rem; padding-bottom: 2rem; font-size: 0.95rem; }
+
+/* Tablets and computers */
+@media (min-width: 760px) {
+  .hero { padding-top: 4.5rem; }
+  .wave { height: 90px; }
+  .steps { grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+  .steps li { padding-left: 0; padding-top: 3.25rem; }
+}
