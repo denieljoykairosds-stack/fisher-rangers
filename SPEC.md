@@ -1,9 +1,8 @@
-# FISHER RANGERS: Project Spec (DRAFT)
+# FISHER RANGERS: Project Spec
 
 Student: Deniel Joy Cuerdo Cruzada
 
-Items marked **(suggested)** were not in the original request. They are proposals
-and can be changed.
+Approved on 17 December 2026. Items marked **(suggested)** were added while planning.
 
 ## 1. Purpose
 
