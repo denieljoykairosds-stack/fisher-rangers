@@ -1,5 +1,5 @@
 // THE 5 CHARTS (made with Chart.js)
-// They count the reports that match the admin's filters.
+// They count the reports that match the filters.
 
 const BAR_COLOR = "#0a6ea3";
 let openCharts = [];

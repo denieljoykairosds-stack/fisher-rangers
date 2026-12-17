@@ -3,39 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Admin | FISHER RANGERS</title>
-  <meta name="robots" content="noindex">
+  <title>My reports | FISHER RANGERS</title>
   <meta name="theme-color" content="#06466b">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/reports.css">
 </head>
 <body>
-  <header class="topbar admin-bar">
+  <header class="topbar split-bar">
     <a class="brand" href="index.html"><img src="icon.svg" alt="" width="36" height="36"><span>FISHER RANGERS</span></a>
-    <button type="button" id="logoutButton" class="button plain small" hidden>Log out</button>
+    <a class="button small" href="report.html">New report</a>
   </header>
 
-  <!-- LOGIN -->
-  <main id="loginView" class="wrap login" hidden>
-    <h1 class="page-title">Admin login</h1>
-    <form id="loginForm">
-      <label for="email">Email</label>
-      <input type="email" id="email" autocomplete="username" required>
-      <label for="password">Password</label>
-      <input type="password" id="password" autocomplete="current-password" required>
-      <p id="loginError" class="error" role="alert"></p>
-      <button type="submit" id="loginButton" class="button wide">Log in</button>
-    </form>
-  </main>
-
-  <!-- DASHBOARD (only filled with data after an admin logs in) -->
-  <main id="dashboard" class="wrap dash" hidden>
-    <div class="dash-head">
-      <h1 class="page-title">Dashboard</h1>
-      <button type="button" id="refreshButton" class="button plain small">Refresh</button>
-    </div>
+  <main class="wrap dash">
+    <h1 class="page-title">My reports</h1>
+    <p>These reports are saved on this device only. Export them often to keep a copy.</p>
     <p id="message" class="hint" role="status"></p>
 
     <dl class="stats">
@@ -82,7 +65,7 @@
       <button type="button" id="moreButton" class="button plain" hidden>Show more</button>
     </section>
 
-    <section id="view-map" hidden><div id="adminMap" class="map tall"></div></section>
+    <section id="view-map" hidden><div id="reportsMap" class="map tall"></div></section>
 
     <section id="view-charts" class="charts" hidden></section>
   </main>
@@ -126,13 +109,13 @@
     </form>
   </dialog>
 
-  <script src="vendor/supabase.js"></script>
   <script src="vendor/leaflet/leaflet.js"></script>
   <script src="vendor/chart.js"></script>
   <script src="vendor/xlsx.js"></script>
-  <script src="js/config.js"></script>
+  <script src="js/store.js"></script>
   <script src="js/species.js"></script>
   <script src="js/charts.js"></script>
-  <script src="js/admin.js"></script>
+  <script src="js/reports.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>

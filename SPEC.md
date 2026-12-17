@@ -8,16 +8,13 @@ Approved on 17 December 2026. Items marked **(suggested)** were added while plan
 
 **(suggested)** A web app where fishers and community members report fish they
 caught, saw, or found dead. Each report has a photo, species, place and date.
-Project admins review the reports to see which fish are found, where, and when.
+The reports show which fish are found, where, and when.
 
-## 2. Users
+## 2. How reports are stored
 
-| User | Can do |
-|---|---|
-| Public (no account) | Submit a report. Nothing else. |
-| Admin (logged in) | Read, review, edit, delete and export reports. See the map and charts. |
-
-Because the public can only submit, the map and charts are on the admin page.
+Changed on 17 December 2026 to keep the app simple: no online database and no login.
+Reports are saved on the device that makes them. The person using that device can read,
+review, edit, delete and export them on the My reports page.
 
 ## 3. Level 1: Reporting form
 
@@ -40,15 +37,14 @@ Because the public can only submit, the map and charts are on the admin page.
 - Common Philippine fish with local, English and scientific names.
 - Search works with any of those names.
 
-## 5. Level 3: Admin login and dashboard
+## 5. Level 3: My reports page
 
-- Email and password login. No public sign-up.
 - Totals: all reports, new, verified, rejected, and this month **(suggested)**.
 - Table with search, and filters for status, species, place and date.
 - Photo review: mark a report as New, Verified or Rejected **(suggested)**.
 - Edit and delete, with a confirmation before deleting.
 - Duplicate check: flags reports with the same species, within 500 metres and
-  24 hours of each other **(suggested)**. The admin decides what to do.
+  24 hours of each other **(suggested)**. The user decides what to do.
 - Export to Excel and CSV.
 
 ## 6. Level 4: Map and charts
@@ -66,18 +62,15 @@ Charts **(all suggested)**:
 ## 7. Level 5: QR code, offline and privacy
 
 - QR code that opens the reporting form.
-- With no internet, reports are saved on the phone and sent when back online.
+- The app opens and saves reports without internet.
 - Short privacy notice based on the Data Privacy Act of 2012 (RA 10173).
 
-## 8. Security and data rules
+## 8. Data rules
 
-- Only the public anon key is in the code, never the service_role key.
-- Row Level Security: the public can only add reports. Only admins can read,
-  edit, delete or export.
-- Photos are in private storage that only admins can open.
-- No fake or sample reports in the database.
+- Reports and photos stay on the device. They are not sent anywhere.
+- No fake or sample reports.
 
 ## 9. Technology
 
-HTML, CSS and JavaScript on GitHub Pages; Supabase; Leaflet with OpenStreetMap;
+HTML, CSS and JavaScript on GitHub Pages; IndexedDB; Leaflet with OpenStreetMap;
 Chart.js. Ocean blue, white and green, mobile-first.

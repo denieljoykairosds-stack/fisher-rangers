@@ -1,12 +1,14 @@
 // SERVICE WORKER
 // Keeps a copy of the app on the phone, so the form opens without internet.
-// It does not keep reports. Those are in the waiting list (js/queue.js).
+// It does not keep reports. Those are saved by js/store.js.
 
-const CACHE = "fisher-rangers-v1";      // change the number if FILES changes
+const CACHE = "fisher-rangers-v2";      // change the number if FILES changes
 const FILES = [
-  "./", "index.html", "report.html", "privacy.html", "icon.svg",
-  "css/style.css",
-  "js/app.js", "js/config.js", "js/species.js", "js/provinces.js", "js/queue.js", "js/report.js",
+  "./", "index.html", "report.html", "reports.html", "privacy.html", "icon.svg",
+  "css/style.css", "css/reports.css",
+  "js/app.js", "js/store.js", "js/species.js", "js/provinces.js",
+  "js/report.js", "js/reports.js", "js/charts.js",
+  "vendor/chart.js", "vendor/xlsx.js",
   "vendor/leaflet/leaflet.js", "vendor/leaflet/leaflet.css",
   "vendor/leaflet/images/marker-icon.png", "vendor/leaflet/images/marker-icon-2x.png",
   "vendor/leaflet/images/marker-shadow.png"
@@ -35,7 +37,7 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   const url = new URL(event.request.url);
   const root = new URL("./", self.location).href;
-  // Only handle this app's own saved files, never Supabase or map pictures
+  // Only handle this app's own saved files, never map pictures
   if (event.request.method !== "GET" || !url.href.startsWith(root)) return;
   const name = url.href.slice(root.length).split(/[?#]/)[0];
   if (!FILES.includes(name || "./")) return;

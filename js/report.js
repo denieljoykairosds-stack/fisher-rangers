@@ -45,7 +45,7 @@ function clearSpecies() {
 }
 
 $("speciesSearch").oninput = showSpecies;
-// Pressing Enter in the search box should not send the form
+// Pressing Enter in the search box should not save the form
 $("speciesSearch").onkeydown = e => { if (e.key === "Enter") e.preventDefault(); };
 $("pickOther").onclick = () => pickSpecies(OTHER_SPECIES, null);
 $("changeSpecies").onclick = () => { clearSpecies(); $("speciesSearch").focus(); };
@@ -115,9 +115,9 @@ $("gpsButton").onclick = () => {
   );
 };
 
-/* ---------- 3. PHOTO: MAKE IT SMALL FOR SLOW INTERNET ---------- */
-let photo = null;         // the small photo, ready to send
-let photoWork = null;     // the shrinking job, so Send can wait for it
+/* ---------- 3. PHOTO: MAKE IT SMALL TO SAVE SPACE ---------- */
+let photo = null;         // the small photo, ready to save
+let photoWork = null;     // the shrinking job, so Save can wait for it
 
 async function shrinkPhoto(file) {
   // Draw the picture on a smaller canvas. This also removes hidden
@@ -180,7 +180,7 @@ function localNow() {
   return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 }
 
-/* ---------- 5. CHECK AND SEND ---------- */
+/* ---------- 5. CHECK AND SAVE ---------- */
 // Returns the first problem as [message, box to go to], or null if all is good
 function findProblem() {
   const v = id => $(id).value.trim();
@@ -217,10 +217,10 @@ function newId() {
 
 form.onsubmit = async e => {
   e.preventDefault();
-  const button = $("sendButton");
+  const button = $("saveButton");
   if (button.disabled) return;
   button.disabled = true;
-  button.textContent = "Sending…";
+  button.textContent = "Saving…";
   $("formError").textContent = "";
   try {
     await photoWork;
@@ -234,6 +234,8 @@ form.onsubmit = async e => {
     const id = newId();
     const report = {
       id,
+      created_at: new Date().toISOString(),
+      status: "new",
       event_type: form.elements.event_type.value,
       species: chosen.species,
       scientific_name: chosen.scientific,
@@ -245,42 +247,29 @@ form.onsubmit = async e => {
       location_source: locationSource,
       municipality: v("municipality"),
       province: v("province"),
-      photo_path: id + ".jpg",
+      photo,
       notes: v("notes") || null,
       reporter_name: v("reporterName") || null,
       reporter_contact: v("reporterContact") || null,
       consent: true
     };
-    await queueSave({ id, report, photo });   // saved on the phone first
-    await sendWaiting();
-    // If an older send was already running, this report may still be waiting
-    if ((await queueAll()).some(x => x.id === id && !x.refused)) await sendWaiting();
-    showResult((await queueAll()).find(x => x.id === id));
+    await saveReport(report);
+    // Ask the browser not to clear the reports when the phone is low on space
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+    showResult();
     resetForm();
   } catch (error) {
     console.error(error);
-    $("formError").textContent = "The report could not be saved on this phone. Free up some space, or turn off private browsing, then try again.";
+    $("formError").textContent = "The report could not be saved on this device. Free up some space, or turn off private browsing, then try again.";
   } finally {
-    button.disabled = !QUEUE_READY;
-    button.textContent = "Send report";
-    showWaiting();
+    button.disabled = false;
+    button.textContent = "Save report";
   }
 };
 
-// "left" is the report if it is still on the phone, or nothing if it was sent
-function showResult(left) {
-  let title = "Report sent. Thank you!";
-  let text = "An admin will review it.";
-  if (left && left.refused) {
-    title = "The report was not accepted.";
-    text = "Please check the details and make a new report.";
-  } else if (left) {
-    title = "Saved on this phone.";
-    text = "It could not be sent right now. Open this page again when you have internet, and it will send by itself.";
-  }
-  $("resultTitle").textContent = title;
-  $("resultText").textContent = text;
-  $("result").classList.toggle("waiting", !!left);
+function showResult() {
+  $("resultTitle").textContent = "Report saved.";
+  $("resultText").textContent = "It is on this device only. Open My reports to see it.";
   $("result").hidden = false;
   form.hidden = true;
   $("result").focus();
@@ -306,47 +295,7 @@ $("anotherButton").onclick = () => {
   scrollTo(0, 0);
 };
 
-/* ---------- 6. REPORTS WAITING ON THIS PHONE ---------- */
-async function showWaiting() {
-  const items = await queueAll().catch(() => []);
-  $("waitingBox").hidden = items.length === 0;
-  $("sendNow").hidden = !items.some(item => !item.refused);   // nothing left to try
-  $("waitingList").replaceChildren(...items.map(item => {
-    const li = document.createElement("li");
-    const span = document.createElement("span");
-    span.textContent = item.report.species + ", " + item.report.municipality +
-      (item.refused ? ": not accepted" : ": waiting to send");
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.className = "link";
-    remove.textContent = "Remove";
-    remove.onclick = async () => {
-      if (confirm("Remove this report from your phone? It has not been sent.")) {
-        await queueRemove(item.id);
-        showWaiting();
-      }
-    };
-    li.append(span, remove);
-    return li;
-  }));
-}
-
-async function trySending() {
-  try { await sendWaiting(); } catch (error) { console.warn(error); }
-  showWaiting();
-}
-$("sendNow").onclick = async () => {
-  $("sendNow").disabled = true;
-  await trySending();
-  $("sendNow").disabled = false;
-};
-addEventListener("online", trySending);                                        // internet came back
-setInterval(() => { if (!$("waitingBox").hidden) trySending(); }, 60000);      // and every minute
-
 /* ---------- START ---------- */
 showSpecies();
 $("observedAt").value = localNow();
 $("provinces").replaceChildren(...PROVINCES.map(p => new Option(p, p)));
-$("closedNotice").hidden = QUEUE_READY;
-$("sendButton").disabled = !QUEUE_READY;
-trySending();

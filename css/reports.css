@@ -1,8 +1,6 @@
-/* Styles used only on the admin page */
-.admin-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-.login { max-width: 420px; }
+/* Styles used only on the My reports page */
+.split-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .dash { max-width: 1200px; padding-bottom: 3rem; }
-.dash-head { display: flex; justify-content: space-between; align-items: center; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* Totals */

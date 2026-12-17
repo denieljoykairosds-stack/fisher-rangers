@@ -1,13 +1,10 @@
-// ADMIN PAGE
-// The real protection is in the database (see supabase/setup.sql).
-// Even if someone changes this file in their browser, Supabase only
-// gives reports to accounts that are in the admin list.
+// MY REPORTS PAGE
+// Shows, edits, deletes and exports the reports saved on this device (see store.js).
 
 const $ = id => document.getElementById(id);
 const EVENTS = { caught: "Caught", alive: "Seen alive", dead: "Found dead" };
 const STATUSES = { new: "New", verified: "Verified", rejected: "Rejected" };
 
-let db = null;              // the connection to Supabase
 let reports = [];           // every report
 let shown = [];             // reports that match the filters
 let duplicates = new Map(); // report id -> list of similar reports
@@ -24,83 +21,23 @@ function el(tag, props, ...children) {
 const showDate = text => new Date(text).toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short" });
 const placeOf = r => r.municipality + ", " + r.province;
 
-/* ---------- 1. LOGIN ---------- */
-async function start() {
-  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
-    $("loginView").hidden = false;
-    $("loginButton").disabled = true;
-    $("loginError").textContent = "The database is not connected yet.";
-    return;
-  }
-  db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  const { data } = await db.auth.getSession();
-  if (data.session) await openDashboard();
-  else $("loginView").hidden = false;
-}
-
-$("loginForm").onsubmit = async e => {
-  e.preventDefault();
-  $("loginError").textContent = "";
-  $("loginButton").disabled = true;
-  const { error } = await db.auth.signInWithPassword({
-    email: $("email").value.trim(),
-    password: $("password").value
-  });
-  $("password").value = "";
-  if (error) {
-    $("loginError").textContent = error.code === "invalid_credentials"
-      ? "Wrong email or password."
-      : "Could not log in. Check your internet and try again.";
-  } else {
-    await openDashboard();
-  }
-  $("loginButton").disabled = false;
-};
-
-async function openDashboard() {
-  // Ask the database if this account is on the admin list
-  const { data: isAdmin, error } = await db.rpc("is_admin");
-  if (error || !isAdmin) {
-    $("loginView").hidden = false;
-    $("loginError").textContent = error
-      ? "Could not check your account. Check your internet and reload the page."
-      : "This account is not an admin.";
-    if (!error) await db.auth.signOut();
-    return;
-  }
-  $("loginView").hidden = true;
-  $("dashboard").hidden = false;
-  $("logoutButton").hidden = false;
-  await loadReports();
-}
-
-$("logoutButton").onclick = async () => {
-  await db.auth.signOut({ scope: "local" });
-  location.reload();      // clears all reports from the page
-};
-
-/* ---------- 2. GET THE REPORTS ---------- */
+/* ---------- 1. GET THE REPORTS ---------- */
 async function loadReports() {
-  $("message").textContent = "Loading reports…";
-  const all = [];
-  // Supabase sends 1000 rows at most each time, so we ask page by page
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await db.from("reports").select("*")
-      .order("observed_at", { ascending: false }).order("id")
-      .range(from, from + 999);
-    if (error) {
-      console.error(error);
-      $("message").textContent = "Could not load the reports. Check your internet, then press Refresh.";
-      return;
-    }
-    all.push(...data);
-    if (data.length < 1000) break;
+  try {
+    reports = await getReports();
+  } catch (error) {
+    console.error(error);
+    $("message").textContent = "The saved reports could not be opened. Turn off private browsing, then reload the page.";
+    return;
   }
-  reports = all;
-  $("message").textContent = "";
+  sortReports();
   refreshAll();
 }
-$("refreshButton").onclick = loadReports;
+
+// Newest first
+function sortReports() {
+  reports.sort((a, b) => new Date(b.observed_at) - new Date(a.observed_at));
+}
 
 function refreshAll() {
   findDuplicates();
@@ -122,7 +59,7 @@ function showStats() {
   }).length;
 }
 
-/* ---------- 3. DUPLICATE CHECK ---------- */
+/* ---------- 2. DUPLICATE CHECK ---------- */
 // Same fish + within 24 hours + within 500 metres = possible duplicate.
 // Rejected reports are skipped, so rejecting the copy clears the warning.
 function metresApart(a, b) {
@@ -150,7 +87,7 @@ function findDuplicates() {
   }
 }
 
-/* ---------- 4. SEARCH AND FILTERS ---------- */
+/* ---------- 3. SEARCH AND FILTERS ---------- */
 function fillFilterLists() {
   const fill = (id, values) => {
     const old = $(id).value;
@@ -186,7 +123,7 @@ $("filters").oninput = applyFilters;
 $("filters").onsubmit = e => e.preventDefault();
 $("filters").onreset = () => setTimeout(applyFilters);   // wait until the boxes are empty
 
-/* ---------- 5. SWITCH BETWEEN TABLE, MAP AND CHARTS ---------- */
+/* ---------- 4. SWITCH BETWEEN TABLE, MAP AND CHARTS ---------- */
 const viewButtons = document.querySelectorAll("[data-view]");
 viewButtons.forEach(button => button.onclick = () => {
   view = button.dataset.view;
@@ -200,7 +137,7 @@ function render() {
   $("emptyText").hidden = !none;
   $("emptyText").textContent = reports.length
     ? "No reports match these filters."
-    : "No reports yet. New reports will show here after people send them.";
+    : "No reports yet. Press New report to make the first one.";
   $("exportExcel").disabled = $("exportCsv").disabled = none;
   for (const name of ["table", "map", "charts"]) $("view-" + name).hidden = none || view !== name;
   if (none) return;
@@ -238,11 +175,11 @@ function showTable() {
 }
 $("moreButton").onclick = () => { tableLimit += 50; showTable(); };
 
-/* ---------- 6. MAP ---------- */
+/* ---------- 5. MAP ---------- */
 let map = null, pins = null;
 function showMap() {
   if (!map) {
-    map = L.map("adminMap");
+    map = L.map("reportsMap");
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -271,18 +208,16 @@ function showMap() {
   map.fitBounds(pins.getBounds(), { padding: [40, 40], maxZoom: 14 });
 }
 
-// Photos are private. This asks Supabase for a link that works for 10 minutes.
-async function showPhoto(box, report) {
-  box.textContent = "Loading photo…";
-  const { data, error } = await db.storage.from(PHOTO_BUCKET).createSignedUrl(report.photo_path, 600);
-  if (box.dataset.for && box.dataset.for !== report.id) return;  // another report was opened
-  if (error) { box.textContent = "The photo could not be loaded."; return; }
-  const img = el("img", { src: data.signedUrl, alt: "Photo of " + report.species });
-  img.onerror = () => { box.textContent = "The photo could not be loaded."; };
+// Puts the saved photo in a box on the page
+function showPhoto(box, report) {
+  const url = URL.createObjectURL(report.photo);
+  const img = el("img", { src: url, alt: "Photo of " + report.species });
+  img.onload = () => URL.revokeObjectURL(url);      // frees memory
+  img.onerror = () => { box.textContent = "The photo could not be opened."; };
   box.replaceChildren(img);
 }
 
-/* ---------- 7. ONE REPORT: REVIEW, EDIT, DELETE ---------- */
+/* ---------- 6. ONE REPORT: REVIEW, EDIT, DELETE ---------- */
 const EDIT_FIELDS = ["event_type", "quantity", "species", "other_description", "latitude", "longitude",
   "municipality", "province", "notes", "reporter_name", "reporter_contact"];
 
@@ -296,8 +231,7 @@ function openReport(r) {
   current = r;
   $("dTitle").textContent = r.species;
   $("dInfo").replaceChildren(statusBadge(r.status),
-    " Received " + showDate(r.created_at) + ". Location from " + (r.location_source === "gps" ? "GPS." : "the map or typed numbers."));
-  $("dPhoto").dataset.for = r.id;
+    " Saved " + showDate(r.created_at) + ". Location from " + (r.location_source === "gps" ? "GPS." : "the map or typed numbers."));
   showPhoto($("dPhoto"), r);
 
   const similar = duplicates.get(r.id) || [];
@@ -321,16 +255,19 @@ function openReport(r) {
 }
 $("closeDialog").onclick = () => $("reportDialog").close();
 
-// Sends changes to the database. Returns true if they were saved.
+// Saves changes to the open report. Returns true if it worked.
 async function saveChanges(changes) {
   $("dError").textContent = "";
-  const { data, error } = await db.from("reports").update(changes).eq("id", current.id).select();
-  if (error || !data.length) {
+  const updated = { ...current, ...changes };
+  try {
+    await saveReport(updated);
+  } catch (error) {
     console.error(error);
-    $("dError").textContent = "The changes were not saved. Check the details and your internet, then try again.";
+    $("dError").textContent = "The changes could not be saved. Free up some space on this device, then try again.";
     return false;
   }
-  Object.assign(current, data[0]);
+  Object.assign(current, updated);
+  sortReports();
   refreshAll();
   return true;
 }
@@ -349,7 +286,7 @@ $("editForm").onsubmit = async e => {
   changes.quantity = Number(changes.quantity);
   changes.latitude = Number(changes.latitude);
   changes.longitude = Number(changes.longitude);
-  // Only change the time if the admin changed it, because the box has no seconds
+  // Only change the time if it was edited, because the box has no seconds
   if ($("e_observed_at").value !== forDateBox(current.observed_at))
     changes.observed_at = new Date($("e_observed_at").value).toISOString();
   if (changes.latitude !== current.latitude || changes.longitude !== current.longitude)
@@ -371,21 +308,20 @@ $("editForm").onsubmit = async e => {
 $("deleteButton").onclick = async () => {
   if (!confirm("Delete this report and its photo? This cannot be undone.")) return;
   const r = current;
-  const { data, error } = await db.from("reports").delete().eq("id", r.id).select("id");
-  if (error || !data.length) {
-    $("dError").textContent = "The report was not deleted. Check your internet, then try again.";
+  try {
+    await removeReport(r.id);
+  } catch (error) {
+    console.error(error);
+    $("dError").textContent = "The report could not be deleted. Please try again.";
     return;
   }
-  const photo = await db.storage.from(PHOTO_BUCKET).remove([r.photo_path]);
   reports = reports.filter(x => x.id !== r.id);
   refreshAll();
   $("reportDialog").close();
-  $("message").textContent = photo.error
-    ? "Report deleted, but its photo could not be removed. Delete " + r.photo_path + " in Supabase Storage."
-    : "Report deleted.";
+  $("message").textContent = "Report deleted.";
 };
 
-/* ---------- 8. EXPORT TO EXCEL AND CSV ---------- */
+/* ---------- 7. EXPORT TO EXCEL AND CSV ---------- */
 function exportRows() {
   return shown.map(r => ({
     "Report ID": r.id,
@@ -404,7 +340,7 @@ function exportRows() {
     "Notes": r.notes || "",
     "Reporter": r.reporter_name || "",
     "Contact": r.reporter_contact || "",
-    "Received": showDate(r.created_at),
+    "Saved": showDate(r.created_at),
     "Possible duplicate": duplicates.has(r.id) ? "Yes" : "No"
   }));
 }
@@ -436,4 +372,4 @@ $("exportCsv").onclick = () => {
 /* ---------- START ---------- */
 $("speciesOptions").replaceChildren(
   ...[OTHER_SPECIES, ...SPECIES.map(speciesLabel)].map(name => new Option(name, name)));
-start();
+loadReports();
