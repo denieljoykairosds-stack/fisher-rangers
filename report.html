@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Report a fish | FISHER RANGERS</title>
+  <meta name="theme-color" content="#06466b">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html"><img src="icon.svg" alt="" width="36" height="36"><span>FISHER RANGERS</span></a>
+  </header>
+
+  <main class="wrap narrow">
+    <h1 class="page-title">Report a fish</h1>
+
+    <p id="closedNotice" class="notice" hidden>Reporting is not open yet. You can look at the form, but you cannot send it.</p>
+
+    <!-- Reports saved on this phone that are not sent yet -->
+    <section id="waitingBox" class="notice" hidden>
+      <h2>Reports on this phone</h2>
+      <ul id="waitingList"></ul>
+      <button type="button" id="sendNow" class="button small">Try sending now</button>
+    </section>
+
+    <!-- Shown after sending -->
+    <section id="result" class="result" tabindex="-1" role="status" hidden>
+      <h2 id="resultTitle"></h2>
+      <p id="resultText"></p>
+      <button type="button" id="anotherButton" class="button">Make another report</button>
+    </section>
+
+    <form id="reportForm" novalidate>
+      <fieldset>
+        <legend>What happened?</legend>
+        <div class="choices">
+          <label><input type="radio" name="event_type" value="caught" id="eventCaught"> Caught</label>
+          <label><input type="radio" name="event_type" value="alive"> Seen alive</label>
+          <label><input type="radio" name="event_type" value="dead"> Found dead</label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Kind of fish</legend>
+        <div id="speciesPicker">
+          <label for="speciesSearch">Search by local, English or scientific name</label>
+          <input type="search" id="speciesSearch" autocomplete="off" placeholder="Example: bangus">
+          <button type="button" id="pickOther" class="other">OTHER / UNIDENTIFIED</button>
+          <div id="speciesList" class="species-list"></div>
+        </div>
+        <div id="speciesPicked" class="picked" hidden>
+          <strong id="speciesChosen"></strong>
+          <button type="button" id="changeSpecies" class="link">Change</button>
+        </div>
+        <div id="otherBox" hidden>
+          <label for="otherDescription">Describe the fish (color, size, shape)</label>
+          <textarea id="otherDescription" rows="2" maxlength="500"></textarea>
+        </div>
+        <label for="quantity">How many?</label>
+        <input type="number" id="quantity" min="1" max="1000000" step="1" inputmode="numeric">
+      </fieldset>
+
+      <fieldset>
+        <legend>Photo</legend>
+        <label for="photo">Take a photo or choose one</label>
+        <input type="file" id="photo" accept="image/*">
+        <p id="photoStatus" class="hint" role="status"></p>
+        <img id="photoPreview" class="preview" alt="Your chosen photo" hidden>
+      </fieldset>
+
+      <fieldset>
+        <legend>When and where</legend>
+        <label for="observedAt">Date and time</label>
+        <input type="datetime-local" id="observedAt">
+
+        <button type="button" id="gpsButton" class="button blue">Use my GPS location</button>
+        <p id="gpsStatus" class="hint" role="status"></p>
+        <p class="map-help">Or tap the map to place a pin.</p>
+        <div id="map" class="map"></div>
+        <div class="two">
+          <div><label for="latitude">Latitude</label><input type="number" id="latitude" step="any" placeholder="13.35"></div>
+          <div><label for="longitude">Longitude</label><input type="number" id="longitude" step="any" placeholder="123.73"></div>
+        </div>
+        <div class="two">
+          <div><label for="municipality">Municipality or city</label><input type="text" id="municipality" maxlength="100"></div>
+          <div><label for="province">Province</label><input type="text" id="province" list="provinces" maxlength="100"><datalist id="provinces"></datalist></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Extra details (optional)</legend>
+        <label for="notes">Notes</label>
+        <textarea id="notes" rows="3" maxlength="1000"></textarea>
+        <label for="reporterName">Your name</label>
+        <input type="text" id="reporterName" autocomplete="name" maxlength="120">
+        <label for="reporterContact">Contact number</label>
+        <input type="tel" id="reporterContact" autocomplete="tel" maxlength="60">
+      </fieldset>
+
+      <label class="consent"><input type="checkbox" id="consent">
+        <span>I have read the <a href="privacy.html" target="_blank">privacy notice</a> and agree to send this information.</span></label>
+
+      <p id="formError" class="error" role="alert"></p>
+      <button type="submit" id="sendButton" class="button wide">Send report</button>
+    </form>
+  </main>
+
+  <footer class="wrap narrow footer"><p><a href="index.html">Home</a> <a href="privacy.html">Privacy notice</a></p></footer>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/species.js"></script>
+  <script src="js/provinces.js"></script>
+  <script src="js/queue.js"></script>
+  <script src="js/report.js"></script>
+</body>
+</html>
