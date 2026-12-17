@@ -1,8 +1,8 @@
 # FISHER RANGERS
 
 A mobile-first web app for reporting fish that people caught, saw alive, or found dead.
-Each report has a photo, species, place and date. Project admins review the reports on a
-private dashboard.
+Each report has a photo, species, place and date. The project owner reviews the reports in
+Supabase, the online database.
 
 **Student:** Deniel Joy Cuerdo Cruzada
 
@@ -10,7 +10,6 @@ private dashboard.
 |---|---|
 | Live app | https://denieljoykairosds-stack.github.io/fisher-rangers/ |
 | Reporting form | https://denieljoykairosds-stack.github.io/fisher-rangers/report.html |
-| Admin page | https://denieljoykairosds-stack.github.io/fisher-rangers/admin.html |
 | GitHub | https://github.com/denieljoykairosds-stack/fisher-rangers |
 
 Scan to open the reporting form:
@@ -29,16 +28,12 @@ Scan to open the reporting form:
 - With no internet, reports are saved on the phone and sent later
 - Privacy notice based on the Data Privacy Act of 2012
 
-**For admins (login needed)**
+**For the project owner (in the Supabase website)**
 
-- Totals for all, new, verified, rejected and this month's reports
-- Table with search and filters for status, fish, place and date
-- Photo review, edit and delete
-- Possible duplicate check: same fish, within 500 metres and 24 hours
-- Export to Excel and CSV
-- Interactive map
-- 5 charts: reports per month, top species, reports per municipality, what happened to the
-  fish, and review status
+- Read, search, filter, edit and delete reports
+- Mark each report as new, verified or rejected
+- Open the private photos
+- Export reports to CSV
 
 ## How to use it
 
@@ -52,32 +47,33 @@ Scan to open the reporting form:
 To use the form without internet, open it once while online first. Reports saved on the
 phone are sent when the form is open and the internet is back.
 
-**Review reports (admin)**
+**Review reports (project owner)**
 
-1. Open the admin page and log in.
-2. Use the filters to find reports. They also change the map, the charts and the export.
-3. Press **Open** to see the photo, then verify, reject, edit or delete the report.
+1. Sign in at https://supabase.com and open the project.
+2. Open **Table Editor**, then **reports**.
+3. To review a report, change its `status` to `verified` or `rejected`.
+4. To see a photo, open **Storage**, then **report-photos**. The file name is in `photo_path`.
+5. To export, use the export option in the Table Editor and choose CSV.
 
 ## Technology
 
 - HTML, CSS and JavaScript, hosted on GitHub Pages
-- Supabase for the database, admin login and private photo storage
-- Leaflet with OpenStreetMap for maps, Chart.js for charts, SheetJS for Excel files
+- Supabase for the database and private photo storage
+- Leaflet with OpenStreetMap for the map in the form
 
 ## Security and privacy
 
 - The public can only add reports. They cannot read, edit or delete any.
-- Only accounts on the admin list can read, edit, delete or export. Having an account is
-  not enough.
+- The app has no login. Only the project owner can open reports, in the Supabase website.
 - These rules are in the database (Row Level Security), not only on the web page. See
   [supabase/setup.sql](supabase/setup.sql).
-- Photos are private. Admins see them through links that stop working after 10 minutes.
+- Photos are private.
 - The code has only the public Supabase key. The secret service_role key is never used.
 - The database has no sample reports.
 
 ## Known limits
 
-- Anyone can send a report without an account, so admins need to check for false ones.
+- Anyone can send a report without an account, so the owner needs to check for false ones.
 - Map pictures need internet. Offline, use GPS or type the numbers.
 - Free Supabase projects can pause after about a week without use. Open the Supabase
   dashboard to start the project again.
@@ -90,7 +86,6 @@ phone are sent when the form is open and the internet is back.
 | `report.html`, `js/report.js` | Reporting form |
 | `js/species.js` | Fish species list |
 | `js/queue.js`, `sw.js` | Offline saving and sending |
-| `admin.html`, `js/admin.js`, `js/charts.js` | Admin dashboard, map and charts |
 | `js/config.js` | Supabase address and public key |
 | `supabase/setup.sql` | Database tables and security rules |
 | `privacy.html`, `qr.html` | Privacy notice and QR code page |

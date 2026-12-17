@@ -270,7 +270,7 @@ form.onsubmit = async e => {
 // "left" is the report if it is still on the phone, or nothing if it was sent
 function showResult(left) {
   let title = "Report sent. Thank you!";
-  let text = "An admin will review it.";
+  let text = "The project owner will review it.";
   if (left && left.refused) {
     title = "The report was not accepted.";
     text = "Please check the details and make a new report.";

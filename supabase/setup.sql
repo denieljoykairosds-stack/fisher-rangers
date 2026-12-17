@@ -33,56 +33,37 @@ create table if not exists public.reports (
   )
 );
 
--- 2) THE ADMIN LIST ----------------------------------------------------
--- Having an account is NOT enough. The account must also be in this list.
-create table if not exists public.admins (
-  user_id uuid primary key references auth.users(id) on delete cascade
-);
-
--- Answers one question: "is the logged-in person an admin?"
-create or replace function public.is_admin()
-returns boolean
-language sql stable security definer set search_path = ''
-as $$
-  select exists (select 1 from public.admins where user_id = (select auth.uid()));
-$$;
+-- 2) REMOVE THE OLD ADMIN LOGIN RULES ----------------------------------
+-- An earlier version of the app had an admin login. These lines clean it up.
+-- They do nothing if it was never there. They do not touch any reports.
+drop policy if exists "Admins can read"   on public.reports;
+drop policy if exists "Admins can edit"   on public.reports;
+drop policy if exists "Admins can delete" on public.reports;
+drop policy if exists "Admins can see report photos"    on storage.objects;
+drop policy if exists "Admins can delete report photos" on storage.objects;
+drop function if exists public.is_admin();
+drop table if exists public.admins;
 
 -- 3) ROW LEVEL SECURITY ------------------------------------------------
 alter table public.reports enable row level security;
-alter table public.admins  enable row level security;  -- no policies = nobody can read it from the app
 
 -- Remove every default permission, then give back only what is needed
 revoke all on public.reports from anon, authenticated;
-revoke all on public.admins  from anon, authenticated;
-grant usage on schema public to anon, authenticated;
+grant usage on schema public to anon;
 
 -- The public can fill in only these columns (not status or created_at)
 grant insert (id, event_type, species, scientific_name, other_description, quantity,
               observed_at, latitude, longitude, location_source, municipality, province,
               photo_path, notes, reporter_name, reporter_contact, consent)
   on public.reports to anon;
-grant select, update, delete on public.reports to authenticated;
-
-revoke all on function public.is_admin() from public, anon;
-grant execute on function public.is_admin() to authenticated;
 
 drop policy if exists "Public can submit" on public.reports;
 create policy "Public can submit" on public.reports
   for insert to anon
   with check (consent and status = 'new' and observed_at <= now() + interval '1 day');
 
-drop policy if exists "Admins can read" on public.reports;
-create policy "Admins can read" on public.reports
-  for select to authenticated using ((select public.is_admin()));
-
-drop policy if exists "Admins can edit" on public.reports;
-create policy "Admins can edit" on public.reports
-  for update to authenticated
-  using ((select public.is_admin())) with check ((select public.is_admin()));
-
-drop policy if exists "Admins can delete" on public.reports;
-create policy "Admins can delete" on public.reports
-  for delete to authenticated using ((select public.is_admin()));
+-- There is no rule for reading, editing or deleting, so the app cannot do it.
+-- The project owner does those things in the Supabase website.
 
 -- 4) PRIVATE PHOTO STORAGE ---------------------------------------------
 -- Private bucket, JPG only, 1 MB at most
@@ -98,13 +79,3 @@ create policy "Public can upload report photos" on storage.objects
     bucket_id = 'report-photos'
     and name ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jpg$'
   );
-
-drop policy if exists "Admins can see report photos" on storage.objects;
-create policy "Admins can see report photos" on storage.objects
-  for select to authenticated
-  using (bucket_id = 'report-photos' and (select public.is_admin()));
-
-drop policy if exists "Admins can delete report photos" on storage.objects;
-create policy "Admins can delete report photos" on storage.objects
-  for delete to authenticated
-  using (bucket_id = 'report-photos' and (select public.is_admin()));
